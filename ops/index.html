@@ -66,6 +66,13 @@
               <label>分类<select id="brand"></select></label>
               <label>商品规格<select id="plan" required></select></label>
               <label id="marketLabel">付款地区<select id="country" required></select></label>
+              <label id="billingLabel" hidden
+                >商户扣款方式
+                <select id="billing">
+                  <option value="floating">浮动结算 · 限额内按实扣</option>
+                  <option value="fixed">固定本金 · 按发码价</option>
+                </select>
+              </label>
               <div class="market-info" id="marketInfo" aria-live="polite"></div>
               <p id="detail"></p>
               <div class="pair">
@@ -86,7 +93,7 @@
               /></label>
               <div class="quote" aria-live="polite">
                 <div><span>本次服务费</span><strong id="charge">—</strong></div>
-                <div><span>全部兑换所需本金</span><b id="deferred">—</b></div>
+                <div><span id="deferredLabel">全部兑换所需本金</span><b id="deferred">—</b></div>
                 <small id="issueWarning" hidden></small>
               </div>
               <label class="ack"

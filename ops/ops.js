@@ -121,6 +121,18 @@ function fillRegions(code = $('country').value) {
   $('ok').checked = false
   cost()
 }
+function canFloat(p) {
+  const b = p?.cardBudget
+  return (
+    !!b &&
+    Number.isSafeInteger(b.maximumCharge) &&
+    b.maximumCharge === p.price + b.buffer &&
+    b.maximumCharge <= b.maximumWallet
+  )
+}
+function floating(p) {
+  return canFloat(p) && $('billing').value === 'floating'
+}
 function cost() {
   const p = selected(),
     qty = Number($('count').value)
@@ -133,12 +145,17 @@ function cost() {
     p.price > 0
   const sum = quoted && valid ? qty * p.serviceFeeUsdMinor : 0
   const budget = p?.cardBudget
+  const flex = floating(p)
+  $('billingLabel').hidden = !canFloat(p)
+  $('billing').disabled = !canFloat(p)
+  $('deferredLabel').textContent = flex ? '整批商户实扣上限' : '全部兑换所需本金'
   const unavailable =
     budget !== undefined &&
     (!budget ||
       ![budget.buffer, budget.maximumWallet, budget.minimum, budget.openingFee].every(
         (n) => Number.isSafeInteger(n) && n >= 0,
       ) ||
+      (budget.maximumCharge !== undefined && !canFloat(p)) ||
       !budget.quote)
   $('marketInfo').hidden = !quoted
   if (quoted) {
@@ -148,7 +165,7 @@ function cost() {
         : ''
     $('marketInfo').textContent =
       local +
-      '每张兑换本金 ' +
+      (flex ? '每张预计本金 ' : '每张兑换本金 ') +
       money(p.price) +
       (budget && !unavailable
         ? ' · 专用卡预留 ' +
@@ -161,10 +178,11 @@ function cost() {
           money(budget.openingFee) +
           '。每次核销从钱包最多扣 ' +
           money(budget.maximumWallet) +
-          '，余款归发码人。'
+          '，余款归发码人。' +
+          (flex ? '兑换时使用同地区的成交价，超出上限或停售将暂停兑换。' : '')
         : '')
   }
-  const deferred = quoted && valid ? qty * p.price : 0
+  const deferred = quoted && valid ? qty * (flex ? budget.maximumCharge : p.price) : 0
   const left = profile ? Math.max(0, profile.daily - profile.used) : 0
   const warning = !p
     ? '当前没有在售规格'
@@ -195,11 +213,10 @@ function cost() {
       ? '确认从发码账户扣除 ' +
         money(sum) +
         '。服务费不退。' +
-        (budget
-          ? '我确认兑换时按上述上限补款或自动开专用卡，每张从卡内支付 '
-          : '持码人兑换时再从该账户逐张扣除 ') +
-        money(p.price) +
-        ' 本金。'
+        (budget ? '我同意兑换时按以上预算补款或开专用卡。' : '') +
+        (flex
+          ? '每张商户实扣最高 ' + money(budget.maximumCharge) + '。'
+          : '兑换时每张扣除固定本金 ' + money(p.price) + '。')
       : '请先核对本次报价。'
   $('charge').textContent = quoted && valid ? money(sum) : '—'
   $('deferred').textContent = quoted && valid ? money(deferred) : '—'
@@ -298,6 +315,24 @@ async function historyRows() {
                   ? ' · 预留 ' + money(row.buffer)
                   : ' · 入卡 ' + money(row.topup) + ' · 卡费 ' + money(row.cardFee))),
       ),
+      ...(row.maximumCharge == null
+        ? []
+        : [
+            node(
+              'p',
+              '浮动上限 ' +
+                money(row.maximumCharge) +
+                (row.state === 'unused'
+                  ? row.currentCharge == null
+                    ? ' · 暂停兑换'
+                    : row.currentCharge > row.maximumCharge
+                      ? ' · 现价超限，暂停兑换'
+                      : ' · 现价 ' + money(row.currentCharge)
+                  : row.actual != null && row.actual !== row.principal
+                    ? ' · 原报价 ' + money(row.principal)
+                    : ''),
+            ),
+          ]),
       node('p', orders ? '订单 ' + row.orderId : '批次 ' + row.batch),
       node(
         'p',
@@ -497,7 +532,7 @@ $('prev').onclick = () =>
   })
 $('brand').onchange = () => fill()
 $('plan').onchange = () => fillRegions()
-for (const id of ['country', 'count', 'prefix', 'days'])
+for (const id of ['country', 'billing', 'count', 'prefix', 'days'])
   $(id).oninput = () => {
     $('ok').checked = false
     cost()
@@ -519,6 +554,7 @@ $('issue').onsubmit = (e) => {
       prefix: $('prefix').value.toUpperCase(),
       fundingConfirmed: true,
       ...(p.cardBudget?.quote ? { cardQuote: p.cardBudget.quote } : {}),
+      ...(floating(p) ? { maximumCharge: p.cardBudget.maximumCharge } : {}),
     }
     const pending = pendingRequest()
     if (pending && JSON.stringify(body) !== JSON.stringify(pending.body)) {
