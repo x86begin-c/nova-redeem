@@ -3,11 +3,29 @@ const $ = (id) => document.getElementById(id)
 const money = (n) => '$' + (n / 100).toFixed(2)
 const statusText = {
   unused: '可兑换',
+  paused: '暂停兑换',
+  retry: '待重试',
   processing: '待交付',
   fulfilled: '已完成',
   disabled: '已停用',
   cancelled: '已作废',
   expired: '已过期',
+}
+function cardState(row) {
+  if (row.state !== 'unused') return row.state
+  if (row.maximumCharge != null && (row.currentCharge == null || row.currentCharge > row.maximumCharge))
+    return 'paused'
+  return row.lastFailure ? 'retry' : 'unused'
+}
+const issueHint = {
+  wallet: '请补足主站钱包余额',
+  daily: '请核对密钥当日额度',
+  limit: '上次实扣超过授权上限',
+  market: '上次该地区或规格暂停售卖',
+  account: '请核对账户审核状态',
+  card: '请核对专用卡和补款条件',
+  opening: '请核对可开卡数与待确认订单',
+  channel: '上次支付渠道暂不可用',
 }
 const actionText = { disable: '停用', enable: '恢复', cancel: '作废' }
 const modeText = { demo: '本地测试，不开通真实订阅', stock: '库存直发', manual: '人工交付' }
@@ -157,30 +175,41 @@ function cost() {
       ) ||
       (budget.maximumCharge !== undefined && !canFloat(p)) ||
       !budget.quote)
-  $('marketInfo').hidden = !quoted
+  const info = $('marketInfo')
+  info.hidden = !quoted
+  info.replaceChildren()
   if (quoted) {
-    const local =
-      p.currency && p.currency !== 'USD'
-        ? p.currency + ' ' + (p.localAmount / 10 ** p.precision).toFixed(p.precision) + ' · '
-        : ''
-    $('marketInfo').textContent =
-      local +
-      (flex ? '每张预计本金 ' : '每张兑换本金 ') +
-      money(p.price) +
-      (budget && !unavailable
-        ? ' · 专用卡预留 ' +
-          money(budget.buffer) +
-          '。先复用余额，补至 ' +
-          money(p.price + budget.buffer) +
-          '。最低入卡 ' +
-          money(budget.minimum) +
-          '，无合适卡时开卡费至多 ' +
-          money(budget.openingFee) +
-          '。每次核销从钱包最多扣 ' +
-          money(budget.maximumWallet) +
-          '，余款归发码人。' +
-          (flex ? '兑换时使用同地区的成交价，超出上限或停售将暂停兑换。' : '')
-        : '')
+    const add = (label, value) => {
+      const row = node('div')
+      row.append(node('span', label), node('b', value))
+      info.append(row)
+    }
+    if (p.currency && p.currency !== 'USD')
+      add(
+        '当地标价',
+        p.currency +
+          ' ' +
+          (p.localAmount / 10 ** p.precision).toLocaleString('en-US', {
+            minimumFractionDigits: p.precision,
+            maximumFractionDigits: p.precision,
+          }),
+      )
+    add(flex ? '预计本金 / 张' : '固定本金 / 张', money(p.price))
+    if (budget && !unavailable) {
+      add('专用卡预留', money(budget.buffer))
+      if (flex) add('商户实扣上限 / 张', money(budget.maximumCharge))
+      add('卡内目标余额', money(p.price + budget.buffer))
+      add('最低入卡金额', money(budget.minimum))
+      add('新开卡费用上限', money(budget.openingFee))
+      add('单次钱包扣款上限', money(budget.maximumWallet))
+      info.append(
+        node(
+          'small',
+          '先用卡内余额，只补差额，余款归发码人。' +
+            (flex ? '按兑换时同地区价格结算，超限或停售时暂停。' : ''),
+        ),
+      )
+    }
   }
   const deferred = quoted && valid ? qty * (flex ? budget.maximumCharge : p.price) : 0
   const left = profile ? Math.max(0, profile.daily - profile.used) : 0
@@ -324,9 +353,9 @@ async function historyRows() {
                 money(row.maximumCharge) +
                 (row.state === 'unused'
                   ? row.currentCharge == null
-                    ? ' · 暂停兑换'
+                    ? ' · 地区或商品暂停供应'
                     : row.currentCharge > row.maximumCharge
-                      ? ' · 现价超限，暂停兑换'
+                      ? ' · 现价 ' + money(row.currentCharge) + ' 超限'
                       : ' · 现价 ' + money(row.currentCharge)
                   : row.actual != null && row.actual !== row.principal
                     ? ' · 原报价 ' + money(row.principal)
@@ -343,7 +372,12 @@ async function historyRows() {
           }),
       ),
     )
-    buttons.append(node('span', statusText[row.state] || '待核对', 'status ' + row.state))
+    const state = cardState(row)
+    if (row.state === 'unused' && row.lastFailure && state !== 'paused') {
+      const hint = issueHint[row.lastFailure] || '请到主站核对支付条件'
+      left.append(node('p', '上次支付失败 · ' + hint + '。条件恢复后可用原码重试。', 'issue-hint'))
+    }
+    buttons.append(node('span', statusText[state] || '待核对', 'status ' + state))
     if (!orders && profile.scopes.includes('cdk:manage')) {
       const actions =
         { unused: ['disable', 'cancel'], disabled: ['enable', 'cancel'], expired: ['cancel'] }[
@@ -421,7 +455,7 @@ async function lookupBatch(id) {
       b.count +
       ' 张，现有 ' +
       b.available +
-      ' 张可兑换。' +
+      ' 张未使用。' +
       (b.principal == null ? '预付款 ' : '服务费合计 ') +
       money(b.total) +
       '。批次 ' +
@@ -581,7 +615,7 @@ $('issue').onsubmit = (e) => {
         (current.countryName ? ' · ' + regionText(current) : '') +
         ' · ' +
         current.id +
-        ' · 可用 ' +
+        ' · 未使用 ' +
         current.codes.length +
         ' 张 · 已收服务费 ' +
         money(current.total) +

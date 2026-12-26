@@ -1,37 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 272 177" fill="none">
-<defs>
- <linearGradient id="blue" x1="0" y1="0" x2="1" y2=".85"><stop stop-color="#9dbfff"/><stop offset=".31" stop-color="#508bff"/><stop offset=".76" stop-color="#2457f5"/><stop offset="1" stop-color="#1646e5"/></linearGradient>
- <linearGradient id="ice" x2=".25" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c9dcff"/></linearGradient>
- <linearGradient id="cut" x2="0" y2="1"><stop stop-color="#b0d0ff"/><stop offset="1" stop-color="#fff"/></linearGradient>
- <linearGradient id="shine"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity=".24"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
- <filter id="shadow" x="-35%" y="-50%" width="180%" height="210%"><feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#2450bf" flood-opacity=".19"/></filter>
- <path id="pass" d="M13 0h151q13 0 13 13v26a12 12 0 0 0 0 24v26q0 13-13 13H13Q0 102 0 89V63a12 12 0 0 0 0-24V13Q0 0 13 0Z"/>
- <clipPath id="clip"><use href="#pass"/></clipPath>
- <path id="star" d="M0-11Q1-1 10 0 1 1 0 11-1 1-10 0-1-1 0-11"/>
-</defs>
-<g filter="url(#shadow)" transform="translate(84 17) rotate(12)">
- <use href="#pass" fill="#99b7f1" y="3"/><use href="#pass" fill="url(#ice)" stroke="white" stroke-width="2"/>
- <path d="M132 5v92" stroke="#9fbaf4" stroke-width="2" stroke-dasharray="5 5"/>
- <path d="M20 19h56m-56 8h30" stroke="#bed3ff" stroke-width="4" stroke-linecap="round"/>
-</g>
-<g filter="url(#shadow)" transform="translate(25 54) rotate(-12)">
- <use href="#pass" fill="#133ad0" y="4"/><use href="#pass" fill="url(#blue)" stroke="#77a4ff" stroke-width="1.4"/>
- <g clip-path="url(#clip)">
- <path d="M0 101 74-4h80L79 106Z" fill="url(#shine)"/>
- <path d="m78 103 70-106m-61 110 70-106m-58 110 70-106m-58 110 70-106m-58 110 70-106" stroke="#fff" opacity=".12"/>
- <path d="M129 0v102" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-dasharray="5 5"/>
- <g fill="url(#cut)"><circle cx="129" cy="0" r="6"/><circle cx="129" cy="102" r="6"/></g>
- <path d="M25 14h26" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".77"/>
- <path d="M25 86h54m6 0h12" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
- <path d="M145 25h15m-15 4h15m-15 5h15m-15 10h15m-15 14h15m-15 4h15m-15 8h15m-15 6h15" stroke="#fff" opacity=".85" stroke-width="2"/>
- <path d="M145 39h15m-15 11h15m-15 16h15" stroke="#fff" opacity=".85" stroke-width="4"/>
- </g>
- <g transform="translate(62 48)">
- <circle r="25" fill="#173dcc" fill-opacity=".24"/><circle cy="-2" r="25" fill="url(#ice)"/>
- <path d="m-11-2 7 7L11-10" stroke="#3165f4" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
- </g>
-</g>
-<use href="#star" transform="translate(32 29) scale(.9)" fill="#427fff"/><use href="#star" transform="translate(58 16) scale(.47)" fill="#8fb6ff"/>
-<use href="#star" transform="translate(241 145)" fill="#5c89ff"/><use href="#star" transform="translate(257 129) scale(.5)" fill="#a2c2ff"/>
-<circle cx="14" cy="118" r="3" fill="#99bcff"/><circle cx="238" cy="28" r="4" fill="#c0d7ff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 284 176" fill="none">
+  <defs>
+    <linearGradient id="paper" x1=".05" y1=".08" x2=".82" y2="1">
+      <stop stop-color="#ead5ae"/>
+      <stop offset=".33" stop-color="#fff5dc"/>
+      <stop offset=".66" stop-color="#f4e4c6"/>
+      <stop offset="1" stop-color="#ceb080"/>
+    </linearGradient>
+    <linearGradient id="ink" x1=".1" y1="0" x2=".96" y2=".75">
+      <stop stop-color="#78877a"/>
+      <stop offset=".58" stop-color="#385447"/>
+      <stop offset="1" stop-color="#233e36"/>
+    </linearGradient>
+    <linearGradient id="gold" x1=".15" y1=".06" x2=".75" y2=".95">
+      <stop stop-color="#bf995d"/>
+      <stop offset=".55" stop-color="#937241"/>
+      <stop offset="1" stop-color="#b18d55"/>
+    </linearGradient>
+    <linearGradient id="day" x2=".09" y2="1">
+      <stop stop-color="#bb8b42"/>
+      <stop offset="1" stop-color="#f9e3ac"/>
+    </linearGradient>
+    <filter id="fold" x="-.3" y="-.4" width="1.7" height="2">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#493b22" flood-opacity=".22"/>
+    </filter>
+    <path id="paper-cut" d="M10 0H178Q188 0 188 10V42A10 10 0 0 0 188 62V94Q188 104 178 104H10Q0 104 0 94V62A10 10 0 0 0 0 42V10Q0 0 10 0Z"/>
+    <clipPath id="inside"><use href="#paper-cut"/></clipPath>
+    <path id="trim" d="M12 6H176Q182 6 182 12V38A15.5 15.5 0 0 0 182 66V92Q182 98 176 98H12Q6 98 6 92V66A15.5 15.5 0 0 0 6 38V12Q6 6 12 6Z"/>
+    <path id="fold-line" d="M-4 73Q30 67 56 84T126 80T193 61"/>
+    <g id="threads" stroke-width=".7">
+      <use href="#fold-line"/>
+      <use href="#fold-line" y="3"/>
+      <use href="#fold-line" y="6"/>
+      <use href="#fold-line" y="9"/>
+      <use href="#fold-line" y="12"/>
+      <use href="#fold-line" y="15"/>
+      <use href="#fold-line" y="18"/>
+      <use href="#fold-line" y="21"/>
+      <use href="#fold-line" y="24"/>
+      <use href="#fold-line" y="27"/>
+      <use href="#fold-line" y="30"/>
+    </g>
+  </defs>
+  <g transform="translate(79 17) rotate(9)" filter="url(#fold)">
+    <use href="#paper-cut" fill="#1c322a" y="2"/>
+    <use href="#paper-cut" fill="url(#ink)"/>
+    <use href="#trim" stroke="#f8e6b1" opacity=".68"/>
+    <g clip-path="url(#inside)" stroke="#f5d799" opacity=".45">
+      <use href="#threads" y="-6"/>
+    </g>
+    <path d="M143 0V104" stroke="#edd3a5" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <path d="M154 21h17m-17 4h17m-17 8h17m-17 5h17m-17 8h17m-17 11h17m-17 5h17m-17 9h17m-17 9h17" stroke="#dec59a" stroke-width="1.6"/>
+    <path d="M154 29h17m-17 13h17m-17 9h17m-17 15h17m-17 9h17" stroke="#dec59a" stroke-width="2.6"/>
+  </g>
+  <g transform="translate(23 53) rotate(-10)" filter="url(#fold)">
+    <use href="#paper-cut" fill="#b2905b" y="2.6"/>
+    <use href="#paper-cut" fill="url(#paper)"/>
+    <g clip-path="url(#inside)">
+      <circle cx="102" cy="37" r="17" fill="url(#day)"/>
+      <circle cx="102" cy="37" r="19" stroke="#ffffec" stroke-width=".6"/>
+      <path d="M-4 82 37 47 47 52 75 37 89 47 105 43 134 58 161 46 197 65V109H-4Z" fill="#cab083" opacity=".55"/>
+      <path d="M-3 79 36 68 45 62 62 66 80 53 92 55 113 41 122 46 154 43 196 66V109H-3Z" fill="#bf965c" opacity=".58"/>
+      <path d="M4 89Q45 60 84 77L101 68 123 63 146 46 197 65V106H4Z" fill="url(#gold)" opacity=".75"/>
+      <use href="#threads" stroke="#ffedca" opacity=".92"/>
+      <path d="M141 0H190V104H141Z" fill="url(#paper)"/>
+      <path d="M141 0V104" stroke="#ab844d" stroke-width="1.6" stroke-dasharray="3 3"/>
+      <g fill="url(#gold)">
+        <circle cx="141" cy="0" r="4"/><circle cx="141" cy="104" r="4"/>
+      </g>
+    </g>
+    <use href="#trim" stroke="#fff9e6" stroke-width="1.15"/>
+    <use href="#trim" stroke="#ac8650" stroke-width=".52" transform="translate(2 2) scale(.978 .96)" />
+    <path d="M153 22h17m-17 4h17m-17 8h17m-17 5h17m-17 8h17m-17 11h17m-17 5h17m-17 9h17m-17 9h17" stroke="#977342" stroke-width="1.6"/>
+    <path d="M153 30h17m-17 13h17m-17 9h17m-17 15h17m-17 9h17" stroke="#977342" stroke-width="2.6"/>
+    <g transform="translate(49 47)">
+      <circle r="24" stroke="#f7e6bb" fill="url(#gold)"/>
+      <circle r="20" stroke="#f8e2b0" stroke-width=".9"/>
+      <path d="m-9 0 6 6L10-7" stroke="#fff6db" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
 </svg>

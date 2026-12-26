@@ -5,7 +5,7 @@ main {
 }
 main h1 {
   font-size: 27px;
-  letter-spacing: 0;
+  letter-spacing: 0.045em;
 }
 .layout {
   display: grid;
@@ -48,8 +48,8 @@ select,
 textarea {
   width: 100%;
   min-width: 0;
-  border-radius: 9px;
-  border: 1px solid #d7e0ef;
+  border-radius: 6px;
+  border: 1px solid #ddd7cd;
   padding: 10px 11px;
   font-weight: 450;
   background: white;
@@ -57,7 +57,7 @@ textarea {
 input:focus,
 select:focus,
 textarea:focus {
-  outline: 2px solid #698eff;
+  outline: 2px solid #ad8b55;
 }
 .pair {
   display: grid;
@@ -72,7 +72,7 @@ textarea:focus {
 .ack input {
   width: 16px;
   height: 16px;
-  accent-color: var(--blue);
+  accent-color: var(--brand);
   margin: 2px 3px 0 0;
   flex: none;
 }
@@ -81,13 +81,15 @@ textarea:focus {
 }
 #list {
   padding-top: 10px;
-  max-height: 65vh;
+  max-height: min(86vh, 830px);
+  scrollbar-color: #ddd5c5 transparent;
+  scrollbar-gutter: stable;
   overflow: auto;
   scrollbar-width: thin;
 }
 #list article {
   border-bottom: 1px solid var(--line);
-  padding: 17px 0;
+  padding: 19px 6px;
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 15px;
@@ -111,10 +113,10 @@ textarea:focus {
   font-size: 13px;
 }
 #list .actions button:last-child {
-  color: #c43a45;
+  color: #ad4038;
 }
 #list article .status {
-  color: var(--blue);
+  color: var(--brand);
   display: block;
 }
 .paging {
@@ -125,6 +127,8 @@ button:disabled {
   cursor: default;
 }
 #raw {
+  white-space: pre;
+  overflow: auto;
   resize: vertical;
   margin-top: 15px;
   font:
@@ -136,14 +140,14 @@ button:disabled {
   margin: 23px 0 0;
 }
 #error {
-  background: #ffeff2;
+  background: #fcefeb;
   padding: 12px 16px;
-  border-radius: 12px;
+  border-radius: 8px;
   margin: 0 auto 20px;
   max-width: 660px;
 }
 #uncertain {
-  color: #984713;
+  color: #955019;
 }
 @media (max-width: 800px) {
   main {
@@ -191,16 +195,20 @@ main {
   width: 45px;
   height: 45px;
   background: var(--pale);
-  color: var(--blue);
+  color: var(--brand);
   border-radius: 13px;
   margin-bottom: 18px;
 }
 .lock-art svg {
   width: 25px;
   height: 25px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
 }
 #login {
-  border-top: 3px solid var(--blue);
+  border-top: 2px solid #b6996d;
   padding: 32px;
 }
 #login form {
@@ -211,9 +219,9 @@ main {
   display: grid;
   grid-template-columns: 0.95fr 1.45fr 1.15fr;
   gap: 20px;
-  border-radius: 20px;
-  background: linear-gradient(116deg, #132445, #143265 64%, #235cc8);
-  box-shadow: 0 8px 24px #102c5a12;
+  border-radius: 11px;
+  background: linear-gradient(115deg, #36342e 18%, #454136 76%, #675941);
+  box-shadow: 0 7px 24px #352b1d09;
   padding: 25px 31px;
   margin-bottom: 23px;
   color: white;
@@ -246,7 +254,7 @@ main {
 .quota-summary span,
 .quota-summary small {
   font-size: 13px;
-  color: #c5d6f4;
+  color: #ece4d6;
 }
 .quota-summary strong {
   font-size: 24px;
@@ -256,21 +264,22 @@ main {
   margin: 5px 0;
 }
 .quota-summary progress {
+  background: #625d52;
   height: 4px;
   margin-top: 12px;
   width: 87%;
 }
 .quota-summary progress::-webkit-progress-value {
-  background: #78b8ff;
+  background: #dfc490;
 }
 .quota-summary progress::-webkit-progress-bar {
-  background: #324f80;
+  background: #625d52;
 }
 .quote {
   margin-top: 17px;
   padding: 12px 14px;
-  background: #f1f6ff;
-  border-radius: 12px;
+  background: #fbf8f2;
+  border-radius: 8px;
 }
 .quote > div {
   display: flex;
@@ -285,7 +294,7 @@ main {
 }
 .quote strong {
   font-size: 19px;
-  color: var(--blue);
+  color: var(--brand);
 }
 .quote b {
   font-size: 14px;
@@ -317,32 +326,37 @@ main {
   font-size: 12px;
   line-height: 1.8;
   padding: 1px 10px;
-  background: #e9efff;
-  border-radius: 9px;
+  background: #f5efe4;
+  border-radius: 6px;
 }
 #list article .status.unused,
 #list article .status.fulfilled {
-  color: #047452;
-  background: #e5f8f1;
+  color: #247357;
+  background: #edf6f1;
 }
 #list article .status.cancelled,
 #list article .status.disabled,
 #list article .status.expired {
-  color: #66758d;
-  background: #eef1f6;
+  color: #71695f;
+  background: #f0ede7;
 }
+#list article .status.paused,
+#list article .status.retry,
 #list article .status.processing {
-  color: #975414;
-  background: #fff3d7;
+  color: #955019;
+  background: #fff4e3;
+}
+#list article .issue-hint {
+  color: #955019;
 }
 #list article > div {
   min-width: 0;
 }
 #list article:hover {
-  background: #f8faff;
+  background: #fbf8f2;
 }
 #list article p {
-  font-size: 12px;
+  font-size: 12.5px;
 }
 #list .history-empty {
   text-align: center;
@@ -363,7 +377,7 @@ main {
   min-height: 54px;
 }
 #result .cta.muted {
-  color: var(--blue);
+  color: var(--brand);
   background: var(--pale);
   box-shadow: none;
 }
@@ -423,8 +437,25 @@ main {
     display: none;
   }
   .site-header nav {
-    gap: 12px;
+    gap: 10px;
   }
+  .site-header nav a {
+    font-size: 13px;
+  }
+  #desk > .labelrow {
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+  }
+  #desk h1 {
+    font-size: 23px;
+  }
+  #desk > .labelrow > div:last-child {
+    margin-left: auto;
+  }
+  #refresh {
+    margin-left: 9px;
+  }
+
   .quota-summary {
     padding: 18px 16px;
   }
@@ -439,22 +470,43 @@ main {
   }
 }
 #marketInfo {
+  display: grid;
+  gap: 6px;
+  margin: 13px 0;
+  font-size: 13px;
+  color: var(--body);
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+}
+#marketInfo > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+#marketInfo b {
   font-weight: 650;
-  font-size: 0.89rem;
-  color: #234e9d;
-  font-variant-numeric: tabular-nums;
-  margin: 4px 0;
-  line-height: 1.6;
+  color: var(--ink);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+#marketInfo > div:last-of-type b {
+  color: var(--brand);
+}
+#marketInfo small {
+  font-size: 12px;
+  color: var(--body);
+  line-height: 1.75;
 }
 #lookup {
-  background: #f6f9ff;
-  border: 1px solid #e5ebf6;
-  border-radius: 12px;
+  background: #fbf8f2;
+  border: 1px solid #eae6df;
+  border-radius: 8px;
   margin: 12px 0 8px;
   padding: 12px 14px;
 }
 #lookup summary {
-  color: #275eba;
+  color: var(--brand);
   cursor: pointer;
   font-size: 0.89rem;
   font-weight: 650;
@@ -484,7 +536,7 @@ main {
 }
 #uncertain {
   font-size: 0.87rem;
-  background: #fffaee;
+  background: #fff4e3;
   border-radius: 10px;
   padding: 10px;
 }

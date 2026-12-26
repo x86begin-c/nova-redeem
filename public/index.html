@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="theme-color" content="#f6f8fe" />
+    <meta name="theme-color" content="#f7f6f3" />
     <title>商品兑换中心</title>
     <link rel="icon" href="/redeem/mark.svg" />
     <link rel="stylesheet" href="/redeem/site.css" />
@@ -32,7 +32,7 @@
           <div class="hero-copy">
             <span class="eyebrow"><i></i> REDEMPTION CENTER</span>
             <h1 id="heading">兑换你的商品</h1>
-            <p id="intro">输入购买时收到的卡密，核对商品后即可兑换。</p>
+            <p id="intro">输入卡密，核对商品后即可兑换。</p>
           </div>
           <img class="ticket-art" alt="" src="/redeem/ticket.svg" />
         </div>
@@ -96,6 +96,7 @@
               <button class="link" id="again">重新输入</button>
             </div>
             <div id="overview" class="overview" hidden></div>
+            <button type="button" class="resume" id="resume" hidden>继续兑换</button>
             <div id="items"></div>
             <p id="tip"></p>
             <button class="cta" id="confirm">确认兑换</button>
@@ -135,7 +136,7 @@
         </p>
         <h3>提示商家暂时无法交付怎么办？</h3>
         <p>
-          请先用原卡密查询结果。如果仍显示可兑换，卡密尚未核销。联系发码商家核对库存、额度或付款状态后，再回来验证。请勿重复购买。
+          请先用原卡密查询结果。“暂停兑换”表示卡密尚未核销。请保留原卡密，联系商家核对后再验证。批量兑换会跳过暂停的卡密。恢复后刷新结果，选择“继续兑换”，再次核对并确认即可。
         </p>
         <h3>遇到问题怎么办？</h3>
         <p>
