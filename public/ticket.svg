@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 272 177" fill="none">
+<defs>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2=".85"><stop stop-color="#9dbfff"/><stop offset=".31" stop-color="#508bff"/><stop offset=".76" stop-color="#2457f5"/><stop offset="1" stop-color="#1646e5"/></linearGradient>
+ <linearGradient id="ice" x2=".25" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c9dcff"/></linearGradient>
+ <linearGradient id="cut" x2="0" y2="1"><stop stop-color="#b0d0ff"/><stop offset="1" stop-color="#fff"/></linearGradient>
+ <linearGradient id="shine"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity=".24"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <filter id="shadow" x="-35%" y="-50%" width="180%" height="210%"><feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#2450bf" flood-opacity=".19"/></filter>
+ <path id="pass" d="M13 0h151q13 0 13 13v26a12 12 0 0 0 0 24v26q0 13-13 13H13Q0 102 0 89V63a12 12 0 0 0 0-24V13Q0 0 13 0Z"/>
+ <clipPath id="clip"><use href="#pass"/></clipPath>
+ <path id="star" d="M0-11Q1-1 10 0 1 1 0 11-1 1-10 0-1-1 0-11"/>
+</defs>
+<g filter="url(#shadow)" transform="translate(84 17) rotate(12)">
+ <use href="#pass" fill="#99b7f1" y="3"/><use href="#pass" fill="url(#ice)" stroke="white" stroke-width="2"/>
+ <path d="M132 5v92" stroke="#9fbaf4" stroke-width="2" stroke-dasharray="5 5"/>
+ <path d="M20 19h56m-56 8h30" stroke="#bed3ff" stroke-width="4" stroke-linecap="round"/>
+</g>
+<g filter="url(#shadow)" transform="translate(25 54) rotate(-12)">
+ <use href="#pass" fill="#133ad0" y="4"/><use href="#pass" fill="url(#blue)" stroke="#77a4ff" stroke-width="1.4"/>
+ <g clip-path="url(#clip)">
+ <path d="M0 101 74-4h80L79 106Z" fill="url(#shine)"/>
+ <path d="m78 103 70-106m-61 110 70-106m-58 110 70-106m-58 110 70-106m-58 110 70-106" stroke="#fff" opacity=".12"/>
+ <path d="M129 0v102" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-dasharray="5 5"/>
+ <g fill="url(#cut)"><circle cx="129" cy="0" r="6"/><circle cx="129" cy="102" r="6"/></g>
+ <path d="M25 14h26" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".77"/>
+ <path d="M25 86h54m6 0h12" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+ <path d="M145 25h15m-15 4h15m-15 5h15m-15 10h15m-15 14h15m-15 4h15m-15 8h15m-15 6h15" stroke="#fff" opacity=".85" stroke-width="2"/>
+ <path d="M145 39h15m-15 11h15m-15 16h15" stroke="#fff" opacity=".85" stroke-width="4"/>
+ </g>
+ <g transform="translate(62 48)">
+ <circle r="25" fill="#173dcc" fill-opacity=".24"/><circle cy="-2" r="25" fill="url(#ice)"/>
+ <path d="m-11-2 7 7L11-10" stroke="#3165f4" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+ </g>
+</g>
+<use href="#star" transform="translate(32 29) scale(.9)" fill="#427fff"/><use href="#star" transform="translate(58 16) scale(.47)" fill="#8fb6ff"/>
+<use href="#star" transform="translate(241 145)" fill="#5c89ff"/><use href="#star" transform="translate(257 129) scale(.5)" fill="#a2c2ff"/>
+<circle cx="14" cy="118" r="3" fill="#99bcff"/><circle cx="238" cy="28" r="4" fill="#c0d7ff"/>
+</svg>

@@ -1,0 +1,10 @@
+# 与 .env 中的 REDEEM_PUBLIC_HOST 一致。反代在同一主机直接接收客户端连接。
+redeem.example.com {
+    encode gzip zstd
+    header Strict-Transport-Security "max-age=86400"
+    reverse_proxy 127.0.0.1:3887 {
+        header_up Host {host}
+        header_up X-Forwarded-Proto https
+        header_up X-Nova-Client-IP {remote_host}
+    }
+}

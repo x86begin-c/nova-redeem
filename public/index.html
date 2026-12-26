@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#f6f8fe" />
+    <title>商品兑换中心</title>
+    <link rel="icon" href="/redeem/mark.svg" />
+    <link rel="stylesheet" href="/redeem/site.css" />
+    <script src="/redeem/site.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a href="/redeem/" class="mark"
+        ><img alt="" src="/redeem/mark.svg" /><strong id="brand">NovaCard</strong
+        ><span>兑换中心</span></a
+      >
+      <nav>
+        <span id="env" hidden></span
+        ><button type="button" id="help">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M9 9a3 3 0 1 1 4 2.9q-1 .4-1 1.6m0 3v.1" /></svg
+          >兑换帮助
+        </button>
+      </nav>
+    </header>
+    <main class="wrap">
+      <section class="desk">
+        <div class="hero">
+          <div class="hero-copy">
+            <span class="eyebrow"><i></i> REDEMPTION CENTER</span>
+            <h1 id="heading">兑换你的商品</h1>
+            <p id="intro">输入购买时收到的卡密，核对商品后即可兑换。</p>
+          </div>
+          <img class="ticket-art" alt="" src="/redeem/ticket.svg" />
+        </div>
+        <section class="box">
+          <div class="chooser" aria-label="选择操作">
+            <button id="redeemTab" type="button" aria-pressed="true">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M3 8h18v4H3zm2 4v9h14v-9m-7 9V8M7.5 8C3 8 4 3 7 3c2.5 0 5 5 5 5s2.5-5 5-5c3 0 4 5-.5 5"
+                /></svg
+              >商品兑换
+            </button>
+            <button id="statusTab" type="button" aria-pressed="false">
+              <svg viewBox="0 0 24 24">
+                <circle cx="10" cy="10" r="6.7" />
+                <path d="m15 15 6 6M7 10h6m-3-3v6" /></svg
+              >订单查询
+            </button>
+          </div>
+          <form id="form" autocomplete="off">
+            <div class="labelrow">
+              <label for="codes" id="label">商品卡密</label
+              ><button type="button" class="link" id="multiple">批量兑换</button>
+            </div>
+            <div class="codebox">
+              <svg viewBox="0 0 24 24">
+                <path d="M3 5h18v4a3 3 0 0 0 0 6v4H3v-4a3 3 0 0 0 0-6zm12 2v2m0 2v2m0 2v2" />
+              </svg>
+              <textarea
+                id="codes"
+                rows="1"
+                aria-labelledby="label"
+                maxlength="64"
+                spellcheck="false"
+                autocorrect="off"
+                autocapitalize="characters"
+                required
+                placeholder="请粘贴完整卡密"
+              ></textarea>
+              <button type="button" class="link" id="paste">粘贴</button>
+            </div>
+            <div id="error" role="alert" hidden></div>
+            <button type="submit" class="cta" id="verify">
+              <span>验证卡密</span><svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
+            </button>
+            <p class="security">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 3 4 6v6c0 4 4 8 8 10 4-2 8-6 8-10V6zm-3 9 2 2 4-4" /></svg
+              >凭卡密领取，无需提供密码或登录信息
+            </p>
+          </form>
+          <section id="results" hidden aria-live="polite">
+            <div class="labelrow">
+              <h2 id="resultTitle">核对商品</h2>
+              <button class="link" id="again">重新输入</button>
+            </div>
+            <div id="items"></div>
+            <p id="tip"></p>
+            <button class="cta" id="confirm">确认兑换</button>
+            <div class="labelrow bottom">
+              <button class="link" id="refresh">刷新结果</button
+              ><button class="link" id="save">下载结果</button>
+            </div>
+          </section>
+        </section>
+        <ol class="steps">
+          <li class="here"><b>1</b>验证卡密</li>
+          <li><b>2</b>核对商品</li>
+          <li><b>3</b>查看结果</li>
+        </ol>
+      </section>
+    </main>
+    <footer>
+      <span>© <span id="footBrand">NovaCard</span></span
+      ><span class="dot"></span><span>请妥善保存卡密，切勿公开分享</span>
+    </footer>
+    <dialog id="guide">
+      <article>
+        <div class="labelrow">
+          <h2>兑换帮助</h2>
+          <button type="button" id="close" aria-label="关闭">
+            <svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" /></svg>
+          </button>
+        </div>
+        <h3>如何领取商品？</h3>
+        <p>
+          将商家发给你的完整卡密粘贴到输入框，点击验证。确认商品规格无误再兑换。批量操作每行一张，最多 20
+          张，逐张处理。
+        </p>
+        <h3>如何再次查看结果？</h3>
+        <p>
+          切换到订单查询，粘贴原卡密。库存商品直接显示激活码，人工交付的订单请稍后刷新。模拟商品只显示测试结果。
+        </p>
+        <h3>遇到问题怎么办？</h3>
+        <p>
+          请核实卡密、有效期和商家提供的兑换网址。如仍有问题，请凭订单编号与商家联系，避免公开完整卡密、密码或安全码。
+        </p>
+        <button type="button" class="cta" id="understood">知道了</button>
+      </article>
+    </dialog>
+    <noscript>请启用 JavaScript 后兑换。</noscript>
+  </body>
+</html>

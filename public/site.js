@@ -1,0 +1,256 @@
+'use strict'
+const el = (id) => document.getElementById(id)
+const input = el('codes')
+const stateNames = {
+  unused: '可兑换',
+  processing: '待交付',
+  fulfilled: '已完成',
+  disabled: '已停用',
+  expired: '已过期',
+  cancelled: '已作废',
+  invalid: '未通过',
+}
+const deliveryNames = { demo: '测试商品', stock: '库存直发', manual: '人工交付' }
+let query = false,
+  multiple = false,
+  busy = false,
+  results = [],
+  raw = [],
+  stage = 'input'
+const date = (at) => new Date(at).toLocaleString('zh-CN', { hour12: false })
+fetch('/redeem/site.json', { credentials: 'omit', cache: 'no-store' })
+  .then((res) => res.json())
+  .then((info) => {
+    const brand = info.brand
+    if (brand) {
+      el('brand').textContent = el('footBrand').textContent = brand
+      document.title = brand + ' · 兑换中心'
+    }
+    const label = { local: '本地测试', sandbox: '沙盒环境' }[info.mode]
+    if (label) {
+      el('env').hidden = false
+      el('env').textContent = label
+    }
+  })
+  .catch(() => {})
+function make(tag, content, css) {
+  const node = document.createElement(tag)
+  if (content) node.textContent = content
+  if (css) node.className = css
+  return node
+}
+function step(n) {
+  document
+    .querySelectorAll('.steps li')
+    .forEach((node, index) => node.classList.toggle('here', index === n - 1))
+}
+function error(msg) {
+  el('error').textContent = msg
+  el('error').hidden = !msg
+}
+function choose(newQuery = false, batch = false, focus = true) {
+  if (busy) return
+  query = newQuery
+  multiple = batch
+  raw = []
+  results = []
+  stage = 'input'
+  el('items').replaceChildren()
+  input.value = ''
+  error('')
+  el('form').hidden = false
+  el('results').hidden = true
+  el('redeemTab').setAttribute('aria-pressed', String(!query))
+  el('statusTab').setAttribute('aria-pressed', String(query))
+  el('heading').textContent = query ? '查询兑换进度' : '兑换你的商品'
+  el('intro').textContent = query
+    ? '输入原卡密，查看订单进度和已交付的商品。'
+    : '输入购买时收到的卡密，核对商品后即可兑换。'
+  el('label').textContent = multiple ? '商品卡密 · 最多 20 张' : '商品卡密'
+  el('multiple').textContent = multiple ? '单张输入' : query ? '批量查询' : '批量兑换'
+  input.parentElement.classList.toggle('multi', multiple)
+  input.rows = multiple ? 5 : 1
+  input.maxLength = multiple ? 1280 : 64
+  input.placeholder = multiple ? '每行粘贴一张卡密' : '请粘贴完整卡密'
+  el('verify').querySelector('span').textContent = query ? '查询订单' : '验证卡密'
+  document.querySelector('.steps').hidden = query
+  step(1)
+  if (focus) input.focus()
+}
+function show() {
+  el('form').hidden = true
+  el('results').hidden = false
+  const preview = stage === 'preview'
+  const count = results.filter((x) => x.state === 'unused').length
+  const delivered = results.filter((x) => x.state === 'fulfilled').length
+  const waiting = results.filter((x) => x.state === 'processing').length
+  const invalid = results.some((x) => x.state === 'invalid')
+  const old = delivered + waiting
+  el('resultTitle').textContent = preview ? '核对商品' : '兑换结果'
+  const container = el('items')
+  container.replaceChildren()
+  results.forEach((x, index) => {
+    const item = make('article', null, 'item')
+    const title = make('div', null, 'labelrow')
+    const prefix = results.length > 1 ? String(index + 1).padStart(2, '0') + ' · ' : ''
+    title.append(
+      make('h3', prefix + (x.title ? x.brand + ' ' + x.title : '卡密验证失败')),
+      make('span', stateNames[x.state] || '待确认', 'badge ' + x.state),
+    )
+    item.append(title)
+    if (x.error) item.append(make('div', x.error, 'bad'))
+    else {
+      item.append(make('p', x.hint + '　·　' + deliveryNames[x.method]))
+      if (x.expires && ['unused', 'disabled', 'expired'].includes(x.state))
+        item.append(make('small', '有效期至 ' + date(x.expires)))
+      if (x.orderId) item.append(make('small', '订单号 ' + x.orderId))
+      if (x.claimed) item.append(make('small', '兑换时间 ' + date(x.claimed)))
+      if (x.state === 'processing')
+        item.append(make('p', '商家正在处理。请保存原卡密，稍后查看交付结果。'))
+      if (x.method === 'demo' && x.state === 'unused')
+        item.append(make('p', '此商品仅生成模拟凭证，不会开通真实订阅。'))
+      if (x.delivery) {
+        const block = make('div', null, 'delivery'),
+          copy = make('button', '复制', 'link')
+        copy.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(x.delivery)
+            copy.textContent = '已复制'
+          } catch {
+            copy.textContent = '请手动复制'
+          }
+        }
+        block.append(make('span', x.delivery), copy)
+        item.append(block)
+      }
+    }
+    container.append(item)
+  })
+  step(preview ? 2 : 3)
+  el('confirm').hidden = !preview || count === 0
+  el('confirm').textContent = count > 1 ? '确认兑换 ' + count + ' 张' : '确认兑换'
+  el('save').hidden = preview || !old
+  el('refresh').hidden = preview && !old && !invalid
+  el('refresh').textContent = preview ? '查询结果' : '刷新结果'
+  el('tip').textContent = preview
+    ? count
+      ? '本次将核销 ' + count + ' 张可用卡密，其他卡密会跳过。兑换后不可撤销。'
+      : old
+        ? '已兑换的卡密可以直接查询结果。'
+        : '没有可兑换的卡密，请核对输入或联系商家。'
+    : '已完成 ' +
+      delivered +
+      ' 张，待交付 ' +
+      waiting +
+      ' 张。' +
+      (invalid
+        ? '部分请求未完成，请先刷新结果。'
+        : count
+          ? '未使用的卡密可返回商品兑换。'
+          : '请保存原卡密以备查单。')
+}
+async function send(route, code) {
+  try {
+    const r = await fetch('/api/v1/cdk/' + route, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Nova-Request': '1' },
+      credentials: 'omit',
+      cache: 'no-store',
+      body: JSON.stringify({ code }),
+      signal: AbortSignal.timeout(16000),
+    })
+    const data = await r.json()
+    if (!r.ok) return { state: 'invalid', error: data.message || '请求未完成，请稍后再试' }
+    if (!Object.hasOwn(stateNames, data.state)) throw Error()
+    return data
+  } catch {
+    return { state: 'invalid', error: '暂未收到结果，请用原卡密重新查询。' }
+  }
+}
+async function submit(route) {
+  if (busy) return
+  busy = true
+  const btn = stage === 'input' ? el('verify') : route === 'redeem' ? el('confirm') : el('refresh')
+  const txt = btn.querySelector('span') || btn,
+    prior = txt.textContent
+  const controls = Array.from(
+    document.querySelectorAll('form button,.chooser button,#results button,#codes'),
+  )
+  for (const e of controls) e.disabled = true
+  const old = results.slice()
+  try {
+    const next = []
+    for (let i = 0; i < raw.length; i++) {
+      txt.textContent = '处理中 ' + (i + 1) + ' / ' + raw.length
+      const action = route === 'redeem' && old[i]?.state !== 'unused' ? 'status' : route
+      next.push(await send(action, raw[i]))
+    }
+    results = next
+    input.value = ''
+    stage = route === 'preview' ? 'preview' : 'done'
+  } finally {
+    for (const e of controls) e.disabled = false
+    txt.textContent = prior
+    busy = false
+  }
+  show()
+}
+el('form').onsubmit = (event) => {
+  event.preventDefault()
+  if (busy) return
+  const values = input.value
+    .trim()
+    .split(/\r?\n/)
+    .map((x) => x.trim().toUpperCase())
+    .filter(Boolean)
+  if (!values.length || values.length > (multiple ? 20 : 1))
+    return error(multiple ? '每次请输入 1 至 20 张卡密' : '单张模式只接受一张完整卡密')
+  if (values.some((x) => !/^[A-Z][A-Z0-9]{0,7}(-[A-HJ-NP-Z2-9]{5}){5}$/.test(x)))
+    return error('卡密格式有误，请保留前缀和分隔符，只输入商品卡密。')
+  if (new Set(values).size !== values.length) return error('卡密列表中有重复项，请删除后重试。')
+  raw = values
+  error('')
+  void submit(query ? 'status' : 'preview')
+}
+el('confirm').onclick = () => {
+  if (stage === 'preview') void submit('redeem')
+}
+el('refresh').onclick = () => void submit('status')
+el('save').onclick = () => {
+  const data = results
+    .map((x) =>
+      [x.hint, x.brand, x.title, stateNames[x.state], x.orderId, x.delivery || x.error || '']
+        .filter(Boolean)
+        .join('  '),
+    )
+    .join('\r\n')
+  const link = make('a')
+  link.href = URL.createObjectURL(new Blob(['\uFEFF' + data], { type: 'text/plain;charset=utf-8' }))
+  link.download = '兑换结果-' + Date.now() + '.txt'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 1500)
+}
+el('again').onclick = () => choose(query, multiple)
+el('multiple').onclick = () => choose(query, !multiple)
+el('redeemTab').onclick = () => choose(false, multiple)
+el('statusTab').onclick = () => choose(true, multiple)
+el('help').onclick = () => el('guide').showModal()
+el('close').onclick = el('understood').onclick = () => el('guide').close()
+el('paste').onclick = async () => {
+  try {
+    const text = (await navigator.clipboard.readText()).trim()
+    if (text.length > 1280 || (!multiple && (text.includes('\n') || text.length > 64)))
+      return error('内容过长或有多张卡密，请检查剪贴板或切换批量模式。')
+    input.value = text
+    input.focus()
+    error('')
+  } catch {
+    input.focus()
+    error('未获得剪贴板读取权限，请手动粘贴。')
+  }
+}
+input.addEventListener('input', () => error(''))
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) choose(false, false, false)
+})
+choose(false, false, false)

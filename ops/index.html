@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>商家后台 · 商品兑换</title>
+    <link rel="icon" href="/redeem/mark.svg" />
+    <link rel="stylesheet" href="/redeem/site.css" />
+    <link rel="stylesheet" href="/ops/ops.css" />
+    <script src="/ops/ops.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a href="/ops/" class="mark"
+        ><img alt="" src="/redeem/mark.svg" /><strong id="name">NovaCard</strong><span>商家后台</span></a
+      >
+      <nav>
+        <a class="link" href="/redeem/" target="_blank" rel="noopener">兑换站 ↗</a
+        ><button id="logout" hidden>退出登录</button>
+      </nav>
+    </header>
+    <main>
+      <section class="box" id="login" hidden>
+        <h1>商家登录</h1>
+        <p id="note">使用本站运营密码登录，授权有效期为 30 分钟。</p>
+        <form id="auth">
+          <label
+            >运营密码<input
+              id="password"
+              required
+              type="password"
+              autocomplete="current-password"
+              placeholder="请输入商家密码" /></label
+          ><button class="cta">登录</button>
+        </form>
+      </section>
+      <div role="alert" id="error" hidden></div>
+      <section class="ops" id="desk" hidden>
+        <div class="labelrow">
+          <h1>商品分销</h1>
+          <div><span id="env"></span><button id="refresh" class="link">刷新</button></div>
+        </div>
+        <div class="layout">
+          <div class="box">
+            <h2>生成卡密</h2>
+            <p id="quota"></p>
+            <form id="issue">
+              <label>分类<select id="brand"></select></label>
+              <label>商品规格<select id="plan" required></select></label>
+              <p id="detail"></p>
+              <div class="pair">
+                <label
+                  >数量<input id="count" type="number" min="1" max="200" value="1" required
+                /></label>
+                <label
+                  >有效天数<input id="days" type="number" min="1" max="365" value="30" required
+                /></label>
+              </div>
+              <label
+                >卡密前缀<input
+                  id="prefix"
+                  required
+                  pattern="[A-Za-z][A-Za-z0-9]{0,7}"
+                  maxlength="8"
+                  value="NOVA"
+              /></label>
+              <label class="ack"
+                ><input type="checkbox" id="ok" required /><span id="total"></span
+              ></label>
+              <button id="submit" class="cta" disabled>确认发码</button>
+            </form>
+            <p id="uncertain" hidden>
+              平台尚未返回确定结果。请用同一请求重试，或按原请求编号核对平台发码记录。
+            </p>
+          </div>
+          <div class="box hist">
+            <div class="chooser">
+              <button id="cards" aria-pressed="true">卡密记录</button
+              ><button id="orders" aria-pressed="false">兑换订单</button>
+            </div>
+            <p>本站仅显示当前密钥签发的记录。完整卡密仅在发码后显示，平台账号可在主站验密重新导出。</p>
+            <div id="list"></div>
+            <div class="labelrow paging">
+              <button id="prev" class="link">上一页</button><span id="page"></span
+              ><button id="next" class="link">下一页</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <dialog id="result">
+      <div class="labelrow">
+        <h2>已生成卡密</h2>
+        <button id="done">关闭</button>
+      </div>
+      <p id="batch"></p>
+      <textarea id="raw" rows="7" readonly aria-label="生成的卡密"></textarea
+      ><button id="save" class="cta">下载 TXT</button>
+    </dialog>
+    <dialog id="confirm">
+      <h2>确认操作</h2>
+      <p id="text"></p>
+      <div class="labelrow">
+        <button id="cancel">返回</button><button class="link" id="apply">确认</button>
+      </div>
+    </dialog>
+  </body>
+</html>

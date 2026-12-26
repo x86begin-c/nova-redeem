@@ -1,0 +1,15 @@
+/target/
+.env
+.env.*
+!.env.example
+*.key
+*.log
+*.pem
+*.sqlite*
+*.db
+*.zip
+*.tar.gz
+.private/
+data/
+backups/
+.DS_Store
