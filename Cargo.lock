@@ -576,7 +576,7 @@ dependencies = [
 
 [[package]]
 name = "nova-redeem"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "axum",
  "rand 0.9.5",

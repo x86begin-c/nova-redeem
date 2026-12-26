@@ -169,3 +169,339 @@ button:disabled {
     display: inline-block;
   }
 }
+body {
+  font-variant-numeric: tabular-nums;
+}
+main {
+  padding-top: 26px;
+}
+#desk > .labelrow {
+  margin: 0 0 21px;
+  align-items: center;
+}
+#desk > .labelrow > div:last-child {
+  white-space: nowrap;
+}
+#desk h1 + p {
+  margin-top: 3px;
+}
+.lock-art {
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  background: var(--pale);
+  color: var(--blue);
+  border-radius: 13px;
+  margin-bottom: 18px;
+}
+.lock-art svg {
+  width: 25px;
+  height: 25px;
+}
+#login {
+  border-top: 3px solid var(--blue);
+  padding: 32px;
+}
+#login form {
+  margin-top: 22px;
+}
+.quota-summary {
+  position: relative;
+  display: grid;
+  grid-template-columns: 0.95fr 1.45fr 1.15fr;
+  gap: 20px;
+  border-radius: 20px;
+  background: linear-gradient(116deg, #132445, #143265 64%, #235cc8);
+  box-shadow: 0 8px 24px #102c5a12;
+  padding: 25px 31px;
+  margin-bottom: 23px;
+  color: white;
+  overflow: hidden;
+}
+.quota-summary:after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  right: -78px;
+  bottom: -185px;
+  border-radius: 50%;
+  width: 360px;
+  height: 360px;
+  box-shadow:
+    0 0 0 24px #ffffff08,
+    0 0 0 48px #ffffff07,
+    0 0 0 74px #ffffff06;
+}
+.quota-summary > div {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 1;
+}
+.quota-summary > div + div {
+  padding-left: 32px;
+  border-left: 1px solid #ffffff24;
+}
+.quota-summary span,
+.quota-summary small {
+  font-size: 13px;
+  color: #c5d6f4;
+}
+.quota-summary strong {
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.55;
+  margin: 5px 0;
+}
+.quota-summary progress {
+  height: 4px;
+  margin-top: 12px;
+  width: 87%;
+}
+.quota-summary progress::-webkit-progress-value {
+  background: #78b8ff;
+}
+.quota-summary progress::-webkit-progress-bar {
+  background: #324f80;
+}
+.quote {
+  margin-top: 17px;
+  padding: 12px 14px;
+  background: #f1f6ff;
+  border-radius: 12px;
+}
+.quote > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--body);
+}
+.quote > div + div {
+  margin-top: 6px;
+}
+.quote strong {
+  font-size: 19px;
+  color: var(--blue);
+}
+.quote b {
+  font-size: 14px;
+  color: var(--ink);
+}
+.quote small {
+  color: #9f4b00;
+  display: block;
+  font-size: 12px;
+  margin-top: 7px;
+  line-height: 1.6;
+}
+.ack {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--body);
+}
+.ack input {
+  margin-top: 3px;
+}
+#submit {
+  margin-top: 14px;
+}
+#list article .status {
+  display: block;
+  justify-self: end;
+  margin: 0 0 4px auto;
+  width: max-content;
+  font-size: 12px;
+  line-height: 1.8;
+  padding: 1px 10px;
+  background: #e9efff;
+  border-radius: 9px;
+}
+#list article .status.unused,
+#list article .status.fulfilled {
+  color: #047452;
+  background: #e5f8f1;
+}
+#list article .status.cancelled,
+#list article .status.disabled,
+#list article .status.expired {
+  color: #66758d;
+  background: #eef1f6;
+}
+#list article .status.processing {
+  color: #975414;
+  background: #fff3d7;
+}
+#list article > div {
+  min-width: 0;
+}
+#list article:hover {
+  background: #f8faff;
+}
+#list article p {
+  font-size: 12px;
+}
+#list .history-empty {
+  text-align: center;
+  padding: 64px 12px;
+}
+.history-empty:before {
+  content: '';
+  display: block;
+  width: 110px;
+  height: 90px;
+  background: center/contain no-repeat url('/redeem/ticket.svg');
+  margin: 0 auto 14px;
+}
+.history-empty button {
+  margin-top: 10px;
+}
+.hist .chooser button {
+  min-height: 54px;
+}
+#result .cta.muted {
+  color: var(--blue);
+  background: var(--pale);
+  box-shadow: none;
+}
+@media (max-width: 800px) {
+  .quota-summary {
+    grid-template-columns: 0.7fr 1.3fr;
+    padding: 20px;
+    gap: 14px;
+  }
+  .quota-summary > div + div {
+    padding-left: 14px;
+  }
+  .quota-summary > div:last-child {
+    grid-column: 1/-1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    border: none;
+    border-top: 1px solid #ffffff26;
+    padding: 10px 0 0;
+    gap: 8px;
+  }
+  .quota-summary > div:last-child span {
+    display: none;
+  }
+  .quota-summary > div:last-child strong {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .quota-summary strong {
+    font-size: 21px;
+  }
+  .quota-summary small,
+  .quota-summary span {
+    font-size: 12px;
+  }
+  .quota-summary progress {
+    width: 100%;
+  }
+  #list .actions .status {
+    display: inline-block;
+    justify-self: start;
+    margin: 0;
+  }
+  #desk h1 + p {
+    display: none;
+  }
+  #login {
+    padding: 24px 20px;
+  }
+  #list {
+    max-height: none;
+  }
+}
+@media (max-width: 450px) {
+  .site-header .mark span {
+    display: none;
+  }
+  .site-header nav {
+    gap: 12px;
+  }
+  .quota-summary {
+    padding: 18px 16px;
+  }
+  .quota-summary small {
+    font-size: 11px;
+  }
+  main {
+    padding-top: 14px;
+  }
+  .pair {
+    gap: 9px;
+  }
+}
+#marketInfo {
+  font-weight: 650;
+  font-size: 0.89rem;
+  color: #234e9d;
+  font-variant-numeric: tabular-nums;
+  margin: 4px 0;
+  line-height: 1.6;
+}
+#lookup {
+  background: #f6f9ff;
+  border: 1px solid #e5ebf6;
+  border-radius: 12px;
+  margin: 12px 0 8px;
+  padding: 12px 14px;
+}
+#lookup summary {
+  color: #275eba;
+  cursor: pointer;
+  font-size: 0.89rem;
+  font-weight: 650;
+}
+#lookupForm {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+  align-items: end;
+}
+#lookupForm label {
+  flex: 1;
+  min-width: 0;
+}
+#lookupForm button {
+  min-height: 42px;
+  white-space: nowrap;
+}
+#lookupStatus,
+#batch,
+#uncertain {
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+#lookupStatus {
+  margin-bottom: 0;
+}
+#uncertain {
+  font-size: 0.87rem;
+  background: #fffaee;
+  border-radius: 10px;
+  padding: 10px;
+}
+#marketLabel[hidden],
+#marketInfo[hidden] {
+  display: none;
+}
+@media (max-width: 540px) {
+  #lookupForm {
+    display: grid;
+    gap: 2px;
+  }
+  #lookupForm button {
+    justify-self: start;
+  }
+  label input,
+  label select {
+    font-size: 16px;
+  }
+}

@@ -289,8 +289,19 @@ h2 {
   outline: none;
   overflow: auto;
   margin: 14px 0;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   scrollbar-width: thin;
+}
+.codebox:not(.multi) textarea:not(:placeholder-shown) {
+  min-height: 52px;
+}
+@supports (field-sizing: content) {
+  .codebox:not(.multi) textarea:not(:placeholder-shown) {
+    field-sizing: content;
+    min-height: 26px;
+    max-height: 106px;
+  }
 }
 .codebox textarea::placeholder {
   color: #929eb6;
@@ -635,5 +646,111 @@ dialog #close {
   }
   .site-header {
     padding-inline: 13px;
+  }
+}
+.code-note {
+  margin: 9px 0 -4px;
+  color: var(--muted);
+  font-size: 12px;
+  gap: 10px;
+  justify-content: space-between;
+}
+.code-note .link {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.code-note .valid {
+  color: #0a785c;
+}
+.steps .complete {
+  color: #247561;
+}
+.steps .complete b {
+  color: #13654e;
+  background: #dbf4e9;
+  border-color: #b1e9d6;
+}
+#progress,
+.quota-summary progress {
+  display: block;
+  border: none;
+  appearance: none;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 7px;
+  height: 5px;
+  background: #dce6fc;
+  accent-color: var(--blue);
+}
+#progress {
+  margin-top: 18px;
+}
+progress::-webkit-progress-bar {
+  background: #dce6fc;
+}
+progress::-webkit-progress-value {
+  background: var(--blue);
+  transition: width 0.18s;
+  border-radius: 7px;
+}
+.overview {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--pale);
+  border-radius: 14px;
+  padding: 13px 6px;
+  margin: 14px 0;
+  text-align: center;
+}
+.overview b {
+  display: block;
+  font-size: 20px;
+}
+.overview small {
+  font-size: 12px;
+  color: var(--body);
+}
+.overview div + div {
+  border-left: 1px solid #d8e4ff;
+}
+#resultTitle {
+  scroll-margin-top: 16px;
+  outline: none;
+}
+#items {
+  scrollbar-width: thin;
+}
+#items .item {
+  overflow-wrap: anywhere;
+}
+#items .delivery {
+  align-items: flex-start;
+}
+#items .delivery button {
+  white-space: nowrap;
+}
+#results > button.cta {
+  margin-top: 17px;
+}
+#results .badge {
+  flex-shrink: 0;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #3773f280;
+  outline-offset: 4px;
+}
+@media (max-width: 520px) {
+  .overview small {
+    font-size: 11px;
+  }
+  .code-note {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
   }
 }

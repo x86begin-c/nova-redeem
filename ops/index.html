@@ -21,6 +21,12 @@
     </header>
     <main>
       <section class="box" id="login" hidden>
+        <div class="lock-art" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <rect x="5" y="10" width="14" height="11" rx="2" />
+            <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3" />
+          </svg>
+        </div>
         <h1>商家登录</h1>
         <p id="note">使用本站运营密码登录，授权有效期为 30 分钟。</p>
         <form id="auth">
@@ -37,16 +43,30 @@
       <div role="alert" id="error" hidden></div>
       <section class="ops" id="desk" hidden>
         <div class="labelrow">
-          <h1>商品分销</h1>
+          <div>
+            <h1>商品分销</h1>
+            <p>发放卡密，跟踪兑换与交付进度。时间和每日额度按北京时间计算。</p>
+          </div>
           <div><span id="env"></span><button id="refresh" class="link">刷新</button></div>
         </div>
+        <section class="quota-summary" aria-label="当日额度与商品">
+          <div><span>可售规格</span><strong id="varieties">—</strong><small id="groups"></small></div>
+          <div>
+            <span>当日密钥额度剩余</span><strong id="remaining">—</strong><small id="quota"></small
+            ><progress id="used" aria-label="当日密钥额度已用" max="100" value="0"></progress>
+          </div>
+          <div>
+            <span>结算方式</span><strong>分步扣款</strong><small>发码扣服务费，兑换扣本金</small>
+          </div>
+        </section>
         <div class="layout">
           <div class="box">
             <h2>生成卡密</h2>
-            <p id="quota"></p>
             <form id="issue">
               <label>分类<select id="brand"></select></label>
               <label>商品规格<select id="plan" required></select></label>
+              <label id="marketLabel">付款地区<select id="country" required></select></label>
+              <div class="market-info" id="marketInfo" aria-live="polite"></div>
               <p id="detail"></p>
               <div class="pair">
                 <label
@@ -64,14 +84,17 @@
                   maxlength="8"
                   value="NOVA"
               /></label>
+              <div class="quote" aria-live="polite">
+                <div><span>本次服务费</span><strong id="charge">—</strong></div>
+                <div><span>全部兑换所需本金</span><b id="deferred">—</b></div>
+                <small id="issueWarning" hidden></small>
+              </div>
               <label class="ack"
                 ><input type="checkbox" id="ok" required /><span id="total"></span
               ></label>
               <button id="submit" class="cta" disabled>确认发码</button>
             </form>
-            <p id="uncertain" hidden>
-              平台尚未返回确定结果。请用同一请求重试，或按原请求编号核对平台发码记录。
-            </p>
+            <p id="uncertain" role="status" hidden></p>
           </div>
           <div class="box hist">
             <div class="chooser">
@@ -79,7 +102,23 @@
               ><button id="orders" aria-pressed="false">兑换订单</button>
             </div>
             <p>本站仅显示当前密钥签发的记录。完整卡密仅在发码后显示，平台账号可在主站验密重新导出。</p>
-            <div id="list"></div>
+            <details id="lookup">
+              <summary>核对发码请求</summary>
+              <form id="lookupForm">
+                <label
+                  >发码请求编号<input
+                    id="request"
+                    required
+                    maxlength="36"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="请输入原请求编号"
+                /></label>
+                <button class="link" id="checkBatch">查询批次</button>
+              </form>
+              <p id="lookupStatus" role="status">只查批次和费用，不重新发码或扣款。</p>
+            </details>
+            <div id="list" aria-live="polite"></div>
             <div class="labelrow paging">
               <button id="prev" class="link">上一页</button><span id="page"></span
               ><button id="next" class="link">下一页</button>
@@ -94,8 +133,11 @@
         <button id="done">关闭</button>
       </div>
       <p id="batch"></p>
-      <textarea id="raw" rows="7" readonly aria-label="生成的卡密"></textarea
-      ><button id="save" class="cta">下载 TXT</button>
+      <textarea id="raw" rows="7" readonly aria-label="生成的卡密"></textarea>
+      <div class="pair">
+        <button id="copy" class="cta muted">复制卡密</button
+        ><button id="save" class="cta">下载 TXT</button>
+      </div>
     </dialog>
     <dialog id="confirm">
       <h2>确认操作</h2>

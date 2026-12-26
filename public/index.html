@@ -63,6 +63,7 @@
               </svg>
               <textarea
                 id="codes"
+                autocomplete="off"
                 rows="1"
                 aria-labelledby="label"
                 maxlength="64"
@@ -74,6 +75,10 @@
               ></textarea>
               <button type="button" class="link" id="paste">粘贴</button>
             </div>
+            <div id="codeState" class="labelrow code-note" hidden>
+              <span id="feedback" aria-live="polite"></span
+              ><button class="link" type="button" id="reset">清空</button>
+            </div>
             <div id="error" role="alert" hidden></div>
             <button type="submit" class="cta" id="verify">
               <span>验证卡密</span><svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
@@ -84,11 +89,13 @@
               >凭卡密领取，无需提供密码或登录信息
             </p>
           </form>
+          <progress id="progress" value="0" max="1" aria-label="处理进度" hidden></progress>
           <section id="results" hidden aria-live="polite">
             <div class="labelrow">
-              <h2 id="resultTitle">核对商品</h2>
+              <h2 id="resultTitle" tabindex="-1">核对商品</h2>
               <button class="link" id="again">重新输入</button>
             </div>
+            <div id="overview" class="overview" hidden></div>
             <div id="items"></div>
             <p id="tip"></p>
             <button class="cta" id="confirm">确认兑换</button>
@@ -125,6 +132,10 @@
         <h3>如何再次查看结果？</h3>
         <p>
           切换到订单查询，粘贴原卡密。库存商品直接显示激活码，人工交付的订单请稍后刷新。模拟商品只显示测试结果。
+        </p>
+        <h3>提示商家暂时无法交付怎么办？</h3>
+        <p>
+          请先用原卡密查询结果。如果仍显示可兑换，卡密尚未核销。联系发码商家核对库存、额度或付款状态后，再回来验证。请勿重复购买。
         </p>
         <h3>遇到问题怎么办？</h3>
         <p>

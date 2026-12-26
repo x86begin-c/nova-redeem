@@ -30,6 +30,7 @@ const LOGIN: Fault = Fault(401, "请先登录商家后台");
 const INVALID: Fault = Fault(400, "请核对请求参数");
 const UPSTREAM: Fault = Fault(502, "暂未收到平台结果，请查询状态或以原请求重试");
 const RATE: Fault = Fault(429, "请求较多，请稍后再试");
+const SESSION_SECONDS: u64 = 30 * 60;
 impl IntoResponse for Fault {
     fn into_response(self) -> Response {
         (
@@ -105,7 +106,8 @@ fn guard(s: &Server, req: &Request) -> Result<()> {
     if rt.start.elapsed().as_secs() >= 60 {
         rt.start = Instant::now();
         rt.usage.clear();
-        rt.sessions.retain(|_, t| t.elapsed().as_secs() < 1800);
+        rt.sessions
+            .retain(|_, t| t.elapsed().as_secs() < SESSION_SECONDS);
     }
     if rt.usage.len() >= 4096 && !rt.usage.contains_key(&ip) {
         return Err(RATE);
@@ -202,7 +204,7 @@ fn uuid(v: &str) -> bool {
 }
 fn session_cookie(value: &str, secure: bool) -> Result<HeaderValue> {
     let sec = if secure { "; Secure" } else { "" };
-    let life = if value.is_empty() { 0 } else { 1800 };
+    let life = if value.is_empty() { 0 } else { SESSION_SECONDS };
     HeaderValue::from_str(&format!(
         "nova_redeem_ops={value}; Path=/ops/; HttpOnly; SameSite=Strict; Max-Age={life}{sec}"
     ))
@@ -212,13 +214,15 @@ fn session(s: &Server, h: &HeaderMap, route: &str, v: &Value) -> Result<Option<R
     let enabled = s.cfg.password.is_some();
     let mut rt = s.rt.lock().map_err(|_| DENIED)?;
     let token = auth_token(h);
-    let signed = rt
+    let remaining = rt
         .sessions
         .get(&token)
-        .is_some_and(|t| t.elapsed().as_secs() < 1800);
+        .map(|t| SESSION_SECONDS.saturating_sub(t.elapsed().as_secs()))
+        .unwrap_or(0);
+    let signed = remaining > 0;
     if route == "session" {
         return Ok(Some(
-            Json(json!({"enabled":enabled,"signed":signed,"brand":s.cfg.brand})).into_response(),
+            Json(json!({"enabled":enabled,"signed":signed,"brand":s.cfg.brand,"expiresIn":remaining})).into_response(),
         ));
     }
     if !enabled {
@@ -232,9 +236,13 @@ fn session(s: &Server, h: &HeaderMap, route: &str, v: &Value) -> Result<Option<R
             if !bool::from(s.cfg.password.ok_or(DENIED)?.ct_eq(&digest)) {
                 return Err(Fault(401, "商家密码有误"));
             }
-            rt.sessions.retain(|_, t| t.elapsed().as_secs() < 1800);
-            if rt.sessions.len() >= 16 {
-                rt.sessions.clear()
+            rt.sessions
+                .retain(|_, t| t.elapsed().as_secs() < SESSION_SECONDS);
+            rt.sessions.remove(&token);
+            if rt.sessions.len() >= 16
+                && let Some(oldest) = rt.sessions.iter().min_by_key(|(_, t)| **t).map(|(k, _)| *k)
+            {
+                rt.sessions.remove(&oldest);
             }
             raw = format!(
                 "{:032x}{:032x}",
@@ -244,7 +252,9 @@ fn session(s: &Server, h: &HeaderMap, route: &str, v: &Value) -> Result<Option<R
             rt.sessions
                 .insert(Sha256::digest(raw.as_bytes()).into(), Instant::now());
         }
-        rt.sessions.remove(&token);
+        if route == "logout" {
+            rt.sessions.remove(&token);
+        }
         let cookie = session_cookie(&raw, s.cfg.domain.is_some())?;
         return Ok(Some(
             ([(header::SET_COOKIE, cookie)], Json(json!({"ok":true}))).into_response(),
@@ -254,6 +264,16 @@ fn session(s: &Server, h: &HeaderMap, route: &str, v: &Value) -> Result<Option<R
         return Err(LOGIN);
     }
     Ok(None)
+}
+
+// 仅允许按原幂等编号查摘要，不能从浏览器传任意上游路径、查询字符串或密钥。
+fn lookup_id(v: &Value) -> Result<&str> {
+    let fields = v.as_object().filter(|obj| obj.len() == 1).ok_or(INVALID)?;
+    fields
+        .get("request")
+        .and_then(Value::as_str)
+        .filter(|s| uuid(s))
+        .ok_or(INVALID)
 }
 
 async fn ops(
@@ -272,6 +292,10 @@ async fn ops(
     let base = format!("{}/openapi/v1", s.cfg.base);
     let builder = match route.as_str() {
         "me" | "plans" => s.client.get(format!("{base}/{route}")),
+        "batch" => {
+            let request = lookup_id(&v)?;
+            s.client.get(format!("{base}/cdk-batches/{request}"))
+        }
         "cdks" | "cdk-orders" => {
             let page = v["page"]
                 .as_u64()
@@ -419,6 +443,20 @@ mod tests {
         assert!(uuid("00000000-0000-4000-8000-000000000000"));
         assert!(!uuid("hello"));
         assert!(!uuid("00000000-0000-4000-8000-00000000000/"))
+    }
+    #[test]
+    fn batch_lookup_is_strict_and_read_only() {
+        let id = "12345678-1234-4abc-9ef0-1234567890ab";
+        assert_eq!(lookup_id(&json!({"request":id})).unwrap(), id);
+        for bad in [
+            json!({}),
+            json!({"request":1}),
+            json!({"request":"../cards"}),
+            json!({"request":format!("{id}?page=2")}),
+            json!({"request":id,"token":"x"}),
+        ] {
+            assert!(lookup_id(&bad).is_err());
+        }
     }
     #[test]
     fn cookies() {

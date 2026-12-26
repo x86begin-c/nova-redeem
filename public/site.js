@@ -17,7 +17,8 @@ let query = false,
   results = [],
   raw = [],
   stage = 'input'
-const date = (at) => new Date(at).toLocaleString('zh-CN', { hour12: false })
+const date = (at) =>
+  new Date(at).toLocaleString('zh-CN', { hour12: false, timeZone: 'Asia/Shanghai' }) + ' 北京时间'
 fetch('/redeem/site.json', { credentials: 'omit', cache: 'no-store' })
   .then((res) => res.json())
   .then((info) => {
@@ -39,10 +40,42 @@ function make(tag, content, css) {
   if (css) node.className = css
   return node
 }
+const pattern = /^[A-Z][A-Z0-9]{0,7}(-[A-HJ-NP-Z2-9]{5}){5}$/
+function lines() {
+  return input.value
+    .trim()
+    .split(/\r?\n/)
+    .map((x) => x.trim().toUpperCase())
+    .filter(Boolean)
+}
+function feedback() {
+  const values = lines()
+  const format = values.filter((x) => pattern.test(x)).length
+  const duplicates = values.length - new Set(values).size
+  const text = multiple
+    ? '已输入 ' +
+      values.length +
+      ' / 20 张 · 格式正确 ' +
+      format +
+      ' 张' +
+      (duplicates ? ' · 重复 ' + duplicates + ' 张' : '')
+    : format === 1
+      ? '格式完整，提交后验证有效性'
+      : '请保留前缀和全部分隔符'
+  el('codeState').hidden = !input.value
+  el('feedback').textContent = text
+  el('feedback').classList.toggle(
+    'valid',
+    format > 0 && format === values.length && !duplicates && values.length <= (multiple ? 20 : 1),
+  )
+}
 function step(n) {
-  document
-    .querySelectorAll('.steps li')
-    .forEach((node, index) => node.classList.toggle('here', index === n - 1))
+  document.querySelectorAll('.steps li').forEach((node, index) => {
+    node.classList.toggle('here', index === n - 1)
+    node.classList.toggle('complete', index < n - 1)
+    if (index === n - 1) node.setAttribute('aria-current', 'step')
+    else node.removeAttribute('aria-current')
+  })
 }
 function error(msg) {
   el('error').textContent = msg
@@ -57,6 +90,7 @@ function choose(newQuery = false, batch = false, focus = true) {
   stage = 'input'
   el('items').replaceChildren()
   input.value = ''
+  feedback()
   error('')
   el('form').hidden = false
   el('results').hidden = true
@@ -86,7 +120,21 @@ function show() {
   const waiting = results.filter((x) => x.state === 'processing').length
   const invalid = results.some((x) => x.state === 'invalid')
   const old = delivered + waiting
-  el('resultTitle').textContent = preview ? '核对商品' : '兑换结果'
+  el('resultTitle').textContent = preview ? '核对商品' : query ? '查询结果' : '兑换结果'
+  const summary = el('overview')
+  summary.hidden = results.length <= 1
+  summary.replaceChildren(
+    ...[
+      ['可兑换', count],
+      ['已完成', delivered],
+      ['待交付', waiting],
+      ['需核对', results.length - old - count],
+    ].map(([title, n]) => {
+      const cell = make('div')
+      cell.append(make('b', String(n)), make('small', title))
+      return cell
+    }),
+  )
   const container = el('items')
   container.replaceChildren()
   results.forEach((x, index) => {
@@ -98,8 +146,12 @@ function show() {
       make('span', stateNames[x.state] || '待确认', 'badge ' + x.state),
     )
     item.append(title)
-    if (x.error) item.append(make('div', x.error, 'bad'))
-    else {
+    if (x.countryName && x.currency)
+      item.append(make('small', '付款地区 · ' + x.countryName + '（' + x.currency + '）'))
+    if (x.error) {
+      item.append(make('div', x.error, 'bad'))
+      if (x.unconfirmed) item.append(make('small', '请先查询原卡密，避免重复操作。'))
+    } else {
       item.append(make('p', x.hint + '　·　' + deliveryNames[x.method]))
       if (x.expires && ['unused', 'disabled', 'expired'].includes(x.state))
         item.append(make('small', '有效期至 ' + date(x.expires)))
@@ -127,6 +179,8 @@ function show() {
     container.append(item)
   })
   step(preview ? 2 : 3)
+  el('resultTitle').focus({ preventScroll: true })
+  el('resultTitle').scrollIntoView({ block: 'nearest' })
   el('confirm').hidden = !preview || count === 0
   el('confirm').textContent = count > 1 ? '确认兑换 ' + count + ' 张' : '确认兑换'
   el('save').hidden = preview || !old
@@ -164,7 +218,7 @@ async function send(route, code) {
     if (!Object.hasOwn(stateNames, data.state)) throw Error()
     return data
   } catch {
-    return { state: 'invalid', error: '暂未收到结果，请用原卡密重新查询。' }
+    return { state: 'invalid', unconfirmed: true, error: '暂未收到结果，请用原卡密重新查询。' }
   }
 }
 async function submit(route) {
@@ -178,12 +232,18 @@ async function submit(route) {
   )
   for (const e of controls) e.disabled = true
   const old = results.slice()
+  const progress = el('progress')
+  progress.max = raw.length
+  progress.value = 0
+  progress.hidden = raw.length < 2
+  el('results').setAttribute('aria-busy', 'true')
   try {
     const next = []
     for (let i = 0; i < raw.length; i++) {
       txt.textContent = '处理中 ' + (i + 1) + ' / ' + raw.length
       const action = route === 'redeem' && old[i]?.state !== 'unused' ? 'status' : route
       next.push(await send(action, raw[i]))
+      progress.value = i + 1
     }
     results = next
     input.value = ''
@@ -191,6 +251,8 @@ async function submit(route) {
   } finally {
     for (const e of controls) e.disabled = false
     txt.textContent = prior
+    progress.hidden = true
+    el('results').setAttribute('aria-busy', 'false')
     busy = false
   }
   show()
@@ -198,14 +260,10 @@ async function submit(route) {
 el('form').onsubmit = (event) => {
   event.preventDefault()
   if (busy) return
-  const values = input.value
-    .trim()
-    .split(/\r?\n/)
-    .map((x) => x.trim().toUpperCase())
-    .filter(Boolean)
+  const values = lines()
   if (!values.length || values.length > (multiple ? 20 : 1))
     return error(multiple ? '每次请输入 1 至 20 张卡密' : '单张模式只接受一张完整卡密')
-  if (values.some((x) => !/^[A-Z][A-Z0-9]{0,7}(-[A-HJ-NP-Z2-9]{5}){5}$/.test(x)))
+  if (values.some((x) => !pattern.test(x)))
     return error('卡密格式有误，请保留前缀和分隔符，只输入商品卡密。')
   if (new Set(values).size !== values.length) return error('卡密列表中有重复项，请删除后重试。')
   raw = values
@@ -219,7 +277,16 @@ el('refresh').onclick = () => void submit('status')
 el('save').onclick = () => {
   const data = results
     .map((x) =>
-      [x.hint, x.brand, x.title, stateNames[x.state], x.orderId, x.delivery || x.error || '']
+      [
+        x.hint,
+        x.brand,
+        x.title,
+        x.countryName,
+        x.currency,
+        stateNames[x.state],
+        x.orderId,
+        x.delivery || x.error || '',
+      ]
         .filter(Boolean)
         .join('  '),
     )
@@ -231,7 +298,20 @@ el('save').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 1500)
 }
 el('again').onclick = () => choose(query, multiple)
-el('multiple').onclick = () => choose(query, !multiple)
+el('multiple').onclick = () => {
+  const text = input.value
+  if (multiple && (lines().length > 1 || text.length > 64))
+    return error('请先清空多余卡密，再切换为单张。')
+  choose(query, !multiple)
+  input.value = text
+  feedback()
+}
+el('reset').onclick = () => {
+  input.value = ''
+  feedback()
+  error('')
+  input.focus()
+}
 el('redeemTab').onclick = () => choose(false, multiple)
 el('statusTab').onclick = () => choose(true, multiple)
 el('help').onclick = () => el('guide').showModal()
@@ -242,6 +322,7 @@ el('paste').onclick = async () => {
     if (text.length > 1280 || (!multiple && (text.includes('\n') || text.length > 64)))
       return error('内容过长或有多张卡密，请检查剪贴板或切换批量模式。')
     input.value = text
+    feedback()
     input.focus()
     error('')
   } catch {
@@ -249,7 +330,10 @@ el('paste').onclick = async () => {
     error('未获得剪贴板读取权限，请手动粘贴。')
   }
 }
-input.addEventListener('input', () => error(''))
+input.addEventListener('input', () => {
+  feedback()
+  error('')
+})
 window.addEventListener('pageshow', (e) => {
   if (e.persisted) choose(false, false, false)
 })
